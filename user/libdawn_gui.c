@@ -6,6 +6,14 @@ static bool client_win_used[4] = {false};
 
 dawn_window_t dawn_gui_create_window(const char *title, int32_t x, int32_t y, uint32_t width, uint32_t height) {
     (void)title;
+    if (width == 0 || height == 0) return NULL;
+
+    size_t pixel_count = (size_t)width;
+    if ((size_t)height > SIZE_MAX / pixel_count) return NULL;
+    pixel_count *= (size_t)height;
+    if (pixel_count > SIZE_MAX / sizeof(uint32_t)) return NULL;
+    size_t buffer_size = pixel_count * sizeof(uint32_t);
+
     for (int i = 0; i < 4; i++) {
         if (!client_win_used[i]) {
             client_win_used[i] = true;
@@ -14,11 +22,11 @@ dawn_window_t dawn_gui_create_window(const char *title, int32_t x, int32_t y, ui
             client_win_pool[i].y = y;
             client_win_pool[i].width = width;
             client_win_pool[i].height = height;
-            client_win_pool[i].buffer = (uint32_t *)dawn_malloc(width * height * sizeof(uint32_t));
+            client_win_pool[i].buffer = (uint32_t *)dawn_malloc(buffer_size);
             client_win_pool[i].active = true;
 
             if (client_win_pool[i].buffer != NULL) {
-                dawn_memset(client_win_pool[i].buffer, 0, width * height * sizeof(uint32_t));
+                dawn_memset(client_win_pool[i].buffer, 0, buffer_size);
             }
             return &client_win_pool[i];
         }
