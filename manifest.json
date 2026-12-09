@@ -8,11 +8,11 @@
   "target_architecture": "x86_64",
   "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
   "bootloader": "Limine v12.10.0",
-  "source_commit": "289be7e53333cf18694cd51757f8cb90c9826f92",
-  "source_commit_short": "289be7e",
-  "build_timestamp_utc": "2026-12-09T10:10:03Z",
+  "source_commit": "5de33836af5c8c620190ed3338ec60457833ad00",
+  "source_commit_short": "5de3383",
+  "build_timestamp_utc": "2026-12-09T10:12:21Z",
   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/48277934658",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/48278470249",
   "validation": {
     "status": "PASSED",
     "bios_boot": "PASSED (exit 33, 0 FAIL)",
@@ -26,12 +26,12 @@
     {
       "filename": "test-summary.json",
       "size_bytes": 11642,
-      "sha256": "1736cc93df1ee9d5fe8284ef607dfb4cab831a369ba4f1112df0aba51b83cfc5"
+      "sha256": "fdd6a28175bdf9fe3a94cc2a72ec55facda18a1e7ec9da9d0f71822306ae50d1"
     },
     {
       "filename": "test-report.md",
       "size_bytes": 7536,
-      "sha256": "b91cdd8ffa5a40fb2a86ab134c095e3e1a7fbfe8852bb5b62f4a0a7eb17ef57b"
+      "sha256": "e8fecfe25234f638f77b8c8ac78ecba76017ecd15c6859f055cf7cc7512fc262"
     },
     {
       "filename": "test-matrix.txt",
@@ -41,22 +41,22 @@
     {
       "filename": "bios-serial.log",
       "size_bytes": 9167,
-      "sha256": "7ae642f7454016bebee5aaced7c610220b31ded7ff5ea6f362d544b0c4d49dd5"
+      "sha256": "4c6f60f15595d20c11c0d1ac122c7a5486c4a6a600e3afb31ef5d3e48091ded3"
     },
     {
       "filename": "uefi-serial.log",
       "size_bytes": 9488,
-      "sha256": "1ee96c1c0ba09cd7dba9e1d69734b5441797357fce54155d3d7f9e7fbf170814"
+      "sha256": "d13a559502a0c5be6f60778a917b5b716268940aa1874ed9700c6e088fed2db1"
     },
     {
       "filename": "bios-smoke.log",
       "size_bytes": 3100,
-      "sha256": "2b6ea6f0f206622f11400efadfa4e27c78f9dc09e1299cfb6a003d4c8913c919"
+      "sha256": "4b595c17865d52661f0e80ff6fe349e90dc823ce54c75ae80750890c23f0b2b9"
     },
     {
       "filename": "uefi-smoke.log",
       "size_bytes": 3423,
-      "sha256": "486a463f3b83821237894d50cf6424a2b1a841064007c340ae03b9e97a31040d"
+      "sha256": "80a8b63f76cc9bbd504c97fc0dd0505615d06a8244501b32dad075d67eb3d0ac"
     }
   ]
 }
