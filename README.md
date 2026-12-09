@@ -6,12 +6,12 @@ This branch (`qemu-bios`) stores serial logs, execution traces, and diagnostic e
 
 ## Verification Summary
 
-- **Source Commit:** [`febc03f`](https://github.com/Pavithran26/DAWN-OS/commit/febc03f0c5223b7beb536565853ea8ff28098aca)
+- **Source Commit:** [`289be7e`](https://github.com/Pavithran26/DAWN-OS/commit/289be7e53333cf18694cd51757f8cb90c9826f92)
 - **BIOS Self-Test Result:** PASSED (exit 33, 0 FAIL)
 - **Production ISO Smoke Boot:** PASSED (desktop loop reached)
 - **Tests Passed:** 83 / 83 (0 failures)
-- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/48277708623)
-- **Timestamp:** `2026-12-09T10:08:07Z`
+- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/48277934658)
+- **Timestamp:** `2026-12-09T10:10:03Z`
 
 ---
 
