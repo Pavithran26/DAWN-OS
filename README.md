@@ -6,12 +6,12 @@ This branch (`qemu-uefi`) stores serial logs, execution traces, and diagnostic e
 
 ## Verification Summary
 
-- **Source Commit:** [`7f2559a`](https://github.com/Pavithran26/DAWN-OS/commit/7f2559a67ada2dc7af34c0b4e6c4e2de8568d009)
+- **Source Commit:** [`febc03f`](https://github.com/Pavithran26/DAWN-OS/commit/febc03f0c5223b7beb536565853ea8ff28098aca)
 - **UEFI Self-Test Result:** PASSED (exit 33, 0 FAIL)
 - **Production ISO Smoke Boot:** PASSED (desktop loop reached)
 - **Tests Passed:** 83 / 83 (0 failures)
-- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/45388159803)
-- **Timestamp:** `2026-11-24T11:53:40Z`
+- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/48277708623)
+- **Timestamp:** `2026-12-09T10:08:07Z`
 
 ---
 
