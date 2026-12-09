@@ -8,11 +8,11 @@
   "target_architecture": "x86_64",
   "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
   "bootloader": "Limine v12.10.0",
-  "source_commit": "febc03f0c5223b7beb536565853ea8ff28098aca",
-  "source_commit_short": "febc03f",
-  "build_timestamp_utc": "2026-12-09T10:08:07Z",
+  "source_commit": "289be7e53333cf18694cd51757f8cb90c9826f92",
+  "source_commit_short": "289be7e",
+  "build_timestamp_utc": "2026-12-09T10:10:03Z",
   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/48277708623",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/48277934658",
   "validation": {
     "status": "PASSED",
     "bios_boot": "PASSED (exit 33, 0 FAIL)",
@@ -26,7 +26,7 @@
     {
       "filename": "dawn-kernel-test.elf",
       "size_bytes": 360968,
-      "sha256": "a76a5343b0a9f33763c529ad009a30f5ceaf7f35f1683aad4c83327264d760c4"
+      "sha256": "6381ef337035a1612cdcb69448d0fed25e0e10ac7832e7e79f4835be134c187b"
     },
     {
       "filename": "dawn-kernel-test-headers.txt",
