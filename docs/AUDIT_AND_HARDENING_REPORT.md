@@ -25,11 +25,14 @@ DAWN-OS has progressed beyond a simple toy kernel into a functioning freestandin
 | :--- | :--- | :--- | :--- | :--- |
 | **Bootloader** | `boot/` | Complete Limine v12.10 protocol | Verified | QEMU BIOS & UEFI smoke tests pass |
 | **Memory Management** | `kernel/page_table.c`, `physical_memory.c` | 4-level paging, HHDM, physical bitmap allocator | Verified | Deterministic test suite pass |
-| **Interrupts & Timers** | `kernel/idt.c`, `apic.c`, `timer.c` | xAPIC, IOAPIC, calibrated LAPIC timer | Verified | Calibrated at nominal 100 Hz |
-| **Process & Scheduling** | `kernel/process.c`, `scheduler.c` | CPL3 userspace, round-robin preemption, process slot isolation | Verified | 4-slot dynamic process ID allocation verified |
+| **Interrupts & Timers** | `kernel/idt.c`, `apic.c`, `timer.c` | xAPIC, IOAPIC, calibrated LAPIC timer, hardware IPI (`0x43`) | Verified | Calibrated at nominal 100 Hz; BIOS + UEFI verified |
+| **SMP Multi-Core** | `kernel/smp.c`, `apic.c`, `gdt.c`, `interrupts.c` | AP boot, shared GDT/IDT, LAPIC IPI wake, per-CPU FIFO work queues | Verified | QEMU `-smp 2` BIOS & UEFI: 10 AP tasks + real IPIs (`bb12e1f`) |
+| **Process & Scheduling** | `kernel/process.c`, `scheduler.c` | CPL3 userspace, round-robin preemption, process slot isolation | Verified | Single-CPU scheduler; SMP userspace runqueues pending |
 | **Storage & Filesystem** | `kernel/vfs.c`, `virtio_blk.c`, `iso9660.c`, `fat32.c` | Real VirtIO block DMA reads, ISO9660 mounts, FAT32 parsing | Verified | Live device-backed `/test.txt` read verified |
-| **PCI & Peripherals** | `kernel/pci.c`, `ahci.c`, `nvme.c`, `xhci.c` | Physical PCI enumeration, BAR mapping; VirtIO bound | Partial | VirtIO verified in QEMU; AHCI/NVMe/xHCI need physical controller test |
-| **Desktop Shell & GUI** | `kernel/gfx.c`, `desktop.c`, `wm.c`, `task_manager.c`, `settings.c` | ARGB8888 software 2D renderer, window manager, neomorphic apps | Verified | Render damage tracking & interaction self-tested |
+| **AHCI SATA Storage** | `kernel/ahci.c`, `include/ahci.h` | Real AHCI 1.3.1 `IDENTIFY` + `READ DMA EXT`, PRDT DMA, read-only | Verified | QEMU ICH9 AHCI `sda`: `QEMU HARDDISK`, 4096 sectors (`3bd084e`) |
+| **NVMe Storage** | `kernel/nvme.c`, `include/nvme.h` | Real Admin/I/O queues, `IDENTIFY`, multi-chunk PRP1 DMA read, read-only | Verified | QEMU `nvme0n1`: `QEMU NVMe Ctrl`, 2048 blocks (`7d38dd0`) |
+| **USB xHCI** | `kernel/xhci.c`, `include/xhci.h` | Controller halt/reset, DCBAA, Command/Event rings, port enum, Enable/Disable Slot | Verified | QEMU `qemu-xhci` + `usb-kbd`: 8 ports, 1 connected (`fe2b8c4`) |
+| **Desktop Shell & GUI** | `kernel/gfx.c`, `desktop.c`, `wm.c`, `task_manager.c`, `settings.c` | ARGB8888 software 2D renderer, window manager, neomorphic apps, live SMP telemetry | Verified | Render damage tracking & interaction self-tested |
 | **Security & Auth** | `kernel/security.c`, `include/security.h` | 128-bit salt, PBKDF2-HMAC-SHA256, login rate limiting, per-process UID | Verified | NIST & RFC 6070 vectors pass, lockout verified |
 | **IPC & Sync** | `kernel/advanced.c`, `include/advanced.h` | Spinlocks with IRQ-save, starvation-free rwlock, bounded SHM, 64KB mmap | Verified | Mutex, ticketlock, sem, rwlock, shm, mmap self-tested |
 
@@ -101,6 +104,7 @@ All hardened components include deterministic self-test coverage executed in the
 
 ## 5. Remaining Roadmap & Blockers
 
-1. **SMP Multi-Core Userspace Scheduling:** Core AP bootstrapping and APIC IPIs exist, but scheduler runqueues are single-core focused; SMP load balancing for userspace tasks remains a planned feature.
-2. **USB xHCI Live Enumeration:** xHCI PCI discovery and MMIO structures exist; live device enumeration and root hub polling require physical controller or QEMU xHCI validation.
-3. **Physical AHCI / NVMe Validation:** AHCI HBA and NVMe controller structures exist in tree; verified block storage in CI currently runs on VirtIO block (`vda`). Live SATA/NVMe hardware validation remains for physical deployment phases.
+1. **SMP Multi-Core Userspace Scheduling (Priority #4):** Real AP boot, GDT/IDT, LAPIC IPI wake, and per-CPU kernel work queues are verified (`bb12e1f`). Per-CPU TSS, per-CPU `syscall` stacks, and multi-core userspace thread scheduling remain next.
+2. **USB Device Addressing & HID Transfers:** xHCI reset, DCBAA, Command/Event rings, root-hub port enumeration, and Enable/Disable Slot are verified (`fe2b8c4`). `ADDRESS_DEVICE`, control/interrupt transfer rings, and live USB keyboard/mouse HID input remain pending.
+3. **Persistent Writable Storage & Installer Isolation:** AHCI (`3bd084e`) and NVMe (`7d38dd0`) live DMA reads are verified read-only. Safe writable DMA + crash recovery, real partition writes, and updating `installer_self_test()` to use a dedicated writable test disk remain pending.
+4. **Audio (HDA) Controller DMA & Physical Hardware Validation:** All validation above ran in QEMU SeaBIOS/OVMF (`-smp 2`); Intel HDA hardware output and physical bare-metal PC/laptop boots remain untested.
