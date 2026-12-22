@@ -349,9 +349,9 @@ struct xhci_controller *xhci_get_controller(size_t index) {
 
 static uint32_t xhci_default_ep0_mps(uint8_t speed) {
     switch (speed) {
-        case XHCI_SPEED_LOW_SPEED:   return 8U;
+        case XHCI_SPEED_LOW_SPEED:
+        case XHCI_SPEED_FULL_SPEED:  return 8U;
         case XHCI_SPEED_SUPER_SPEED: return 512U;
-        case XHCI_SPEED_FULL_SPEED:
         case XHCI_SPEED_HIGH_SPEED:
         default:                     return 64U;
     }
@@ -366,7 +366,8 @@ static bool xhci_reset_port(struct xhci_controller *ctrl, uint32_t port_index, u
     uint32_t portsc = *portsc_ptr;
     if ((portsc & XHCI_PORTSC_CCS) == 0U) return false;
 
-    /* Issue Port Reset (PR=1) while preserving Port Power (PP) and keeping PED=0 */
+    /* Issue Port Reset (PR=1) while preserving Port Power (PP) and keeping PED=0.
+     * Note: xHCI spec allows PR=1; some USB 2.0 ports report PED=1 once reset completes. */
     *portsc_ptr = (portsc & XHCI_PORTSC_PP) | XHCI_PORTSC_PR;
     __asm__ volatile ("mfence" : : : "memory");
 
@@ -515,8 +516,9 @@ bool xhci_probe_device_descriptor(struct xhci_controller *ctrl, uint32_t port_in
         }
     }
 
+    /* Clean up slot only if slot_id is valid */
 cleanup_slot:
-    {
+    if (slot_id != 0U && slot_id <= ctrl->max_slots) {
         struct xhci_trb disable_cmd = {0};
         disable_cmd.control = (slot_id << 24) | (XHCI_TRB_DISABLE_SLOT << 10);
         (void)xhci_send_command(ctrl, &disable_cmd, &completion);
