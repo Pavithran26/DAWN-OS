@@ -10,9 +10,9 @@ This branch (`kernel`) hosts production 64-bit ELF kernel executables (`dawn-ker
 - **Format:** ELF64 executable, statically linked (`-z max-page-size=0x1000`)
 - **Virtual Base Address:** `-2 GiB` top of 64-bit address space (`0xFFFFFFFF80000000`)
 - **Boot Protocol:** Limine Boot Protocol v12
-- **Source Commit:** [`fe2b8c4`](https://github.com/Pavithran26/DAWN-OS/commit/fe2b8c4b17864659d82bbda64f4674a52fbfa016)
+- **Source Commit:** [`d8d6634`](https://github.com/Pavithran26/DAWN-OS/commit/d8d66342bc5d04718140ff2b901d4c13236f7b5c)
 - **Compiler:** `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
-- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51084700260)
+- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51085388625)
 
 ---
 
