@@ -1,8 +1,8 @@
 # DAWN-OS Automated Test Suite Report
 
-- **Source Commit:** `5de33836af5c8c620190ed3338ec60457833ad00`
-- **Timestamp (UTC):** `2026-12-09T10:12:21Z`
-- **CI Run:** [GitHub Actions Run #48278470249](https://github.com/Pavithran26/DAWN-OS/actions/runs/48278470249)
+- **Source Commit:** `bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc`
+- **Timestamp (UTC):** `2026-12-22T11:04:32Z`
+- **CI Run:** [GitHub Actions Run #51041026920](https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920)
 - **Status:** **ALL PASSED**
 
 ---
@@ -42,7 +42,7 @@
 | Interrupts & APIC | Local APIC one-shot timer interrupt | PASS |
 | Interrupts & APIC | Local APIC timer calibration accuracy and repeatability tolerance | PASS |
 | Interrupts & APIC | Local APIC timer calibration | PASS |
-| Interrupts & APIC | SMP multi-core detection, BSP initialization and AP boot | PASS |
+| Interrupts & APIC | SMP multi-core detection, BSP initialization, AP IPI wake and parallel work queues | PASS |
 | Interrupts & APIC | kernel thread creation, interrupt-frame switching, round-robin yield, exit and stack guards | PASS |
 | Interrupts & APIC | Local APIC periodic stop/restart checks | PASS |
 | Interrupts & APIC | Local APIC timer invalid-argument checks | PASS |
