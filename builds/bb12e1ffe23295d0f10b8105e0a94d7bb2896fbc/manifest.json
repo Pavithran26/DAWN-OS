@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "os_name": "DAWN-OS",
+  "version": "1.0.0",
+  "channel": "development",
+  "branch": "qemu-uefi",
+  "build_type": "uefi-validation-evidence",
+  "target_architecture": "x86_64",
+  "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
+  "bootloader": "Limine v12.10.0",
+  "source_commit": "bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc",
+  "source_commit_short": "bb12e1f",
+  "build_timestamp_utc": "2026-12-22T11:04:32Z",
+  "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920",
+  "validation": {
+    "status": "PASSED",
+    "bios_boot": "PASSED (exit 33, 0 FAIL)",
+    "uefi_boot": "PASSED (exit 33, 0 FAIL)",
+    "production_bios_boot": "PASSED (desktop loop reached)",
+    "production_uefi_boot": "PASSED (desktop loop reached)",
+    "bios_tests_passed_count": 83,
+    "uefi_tests_passed_count": 83
+  },
+  "artifacts": [
+    {
+      "filename": "qemu-uefi-serial.log",
+      "size_bytes": 9578,
+      "sha256": "8247adf33cc7d0a2007951e72f706fcd9c3bf82ed4e2fd55d2b94ac71cb80c2b"
+    },
+    {
+      "filename": "uefi-test-summary.txt",
+      "size_bytes": 5787,
+      "sha256": "b7466194c25b2a77a1854b601fe95e5b3cdc4867d5aed32e0671087143cfbb34"
+    },
+    {
+      "filename": "qemu-uefi-smoke.log",
+      "size_bytes": 3423,
+      "sha256": "2050a07af6da66b67caa4271c1a3e9241bc6bdf39747bc815db381de89918595"
+    }
+  ]
+}
