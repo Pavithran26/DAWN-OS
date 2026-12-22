@@ -6,6 +6,7 @@
 #include "gdt.h"
 #include "apic.h"
 #include "scheduler.h"
+#include "smp.h"
 #include "syscall.h"
 #include "page_table.h"
 #include "process.h"
@@ -64,6 +65,7 @@ extern void isr_spurious_stub(void);
 extern void isr_stub_64(void);
 extern void isr_stub_65(void);
 extern void isr_stub_66(void);
+extern void isr_stub_67(void);
 extern void isr_syscall_stub(void);
 extern void (*isr_stub_table[48])(void);
 
@@ -405,6 +407,11 @@ struct interrupt_frame *interrupt_dispatch(struct interrupt_frame *frame) {
     if (frame->vector==(uint64_t)SCHEDULER_RESCHEDULE_VECTOR) {
         return scheduler_handle_interrupt(frame,false);
     }
+    if (frame->vector==(uint64_t)APIC_IPI_WAKE_VECTOR) {
+        apic_send_eoi();
+        smp_handle_ipi_interrupt();
+        return frame;
+    }
     if (frame->vector==3ULL && breakpoint_expected &&
         frame->cs==(uint64_t)kernel_cs &&
         (frame->rflags & 0x2ULL)!=0ULL) {
@@ -443,6 +450,7 @@ bool interrupts_initialize(void) {
     idt_set_gate((uint8_t)APIC_IO_IRQ_VECTOR,isr_stub_64);
     idt_set_gate((uint8_t)APIC_LOCAL_TIMER_VECTOR,isr_stub_65);
     idt_set_gate((uint8_t)SCHEDULER_RESCHEDULE_VECTOR,isr_stub_66);
+    idt_set_gate((uint8_t)APIC_IPI_WAKE_VECTOR,isr_stub_67);
     /* DPL3 callers enter on the TSS.RSP0 stack. */
     idt_set_gate_attributes((uint8_t)DAWN_SYSCALL_VECTOR,isr_syscall_stub,
                             IDT_USER_INTERRUPT_GATE);
@@ -458,6 +466,14 @@ bool interrupts_initialize(void) {
     spurious_interrupt_count=0ULL;
     breakpoint_expected=false;
     return true;
+}
+
+void interrupts_load_ap_idt(void) {
+    struct idtr descriptor={0};
+    if (!idt_loaded) return;
+    descriptor.limit=(uint16_t)(sizeof(idt)-1U);
+    descriptor.base=(uint64_t)(uintptr_t)&idt[0];
+    __asm__ volatile ("lidt %0" : : "m"(descriptor) : "memory");
 }
 
 #ifdef DAWN_KERNEL_TEST

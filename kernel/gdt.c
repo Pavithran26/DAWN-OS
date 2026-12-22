@@ -141,6 +141,14 @@ bool gdt_tss_initialize(void) {
     return true;
 }
 
+void gdt_load_for_ap(void) {
+    struct gdtr descriptor={0};
+    if (!initialized) return;
+    descriptor.limit=(uint16_t)(sizeof(gdt)-1U);
+    descriptor.base=(uint64_t)(uintptr_t)&gdt[0];
+    dawn_gdt_load(&descriptor);
+}
+
 bool gdt_tss_self_test(void) {
     const uint64_t original=tss.rsp0;
     const uint64_t temporary=original-16ULL;

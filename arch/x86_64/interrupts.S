@@ -401,6 +401,14 @@ isr_stub_66:
     jmp isr_common
 .size isr_stub_66, . - isr_stub_66
 
+.global isr_stub_67
+.type isr_stub_67, @function
+isr_stub_67:
+    pushq $0
+    pushq $67
+    jmp isr_common
+.size isr_stub_67, . - isr_stub_67
+
 .global isr_default_stub
 .type isr_default_stub, @function
 isr_default_stub:

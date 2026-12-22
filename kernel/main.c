@@ -1080,7 +1080,12 @@ void kernel_main(void) {
             qemu_debug_exit(QEMU_TEST_FAIL);
             cpu_halt_forever();
         }
-        serial_write("DAWN-TEST: PASS: SMP multi-core detection, BSP initialization and AP boot\n");
+        serial_write("DAWN-OS: SMP verified: IPIs received=");
+        serial_write_u64(smp_total_ipis_received());
+        serial_write(", AP tasks executed=");
+        serial_write_u64(smp_total_tasks_executed());
+        serial_write("\n");
+        serial_write("DAWN-TEST: PASS: SMP multi-core detection, BSP initialization, AP IPI wake and parallel work queues\n");
 #endif
     }
 

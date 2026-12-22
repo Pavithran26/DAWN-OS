@@ -292,14 +292,24 @@ void task_manager_render(struct task_manager *tm) {
         /* Performance Tab */
         gfx_draw_string(&surf, 14U, 46U, "CPU & Scheduler Telemetry", GFX_COLOR_EMERALD_ACCENT);
 
-        char smp_label[48];
+        char smp_label[64];
         uint32_t online_cpus = smp_online_cpu_count();
         if (online_cpus > 1U) {
-            str_copy(smp_label, "SMP: 2 Cores Active", sizeof(smp_label));
+            char c_num[16], t_num[16];
+            u64_to_str((uint64_t)online_cpus, c_num);
+            u64_to_str(smp_total_tasks_executed(), t_num);
+            size_t lp = 0U;
+            const char *lp1 = "SMP: ";
+            for (size_t k = 0U; lp1[k] != '\0' && lp + 1U < sizeof(smp_label); k++) smp_label[lp++] = lp1[k];
+            for (size_t k = 0U; c_num[k] != '\0' && lp + 1U < sizeof(smp_label); k++) smp_label[lp++] = c_num[k];
+            const char *lp2 = " Cores | Tasks: ";
+            for (size_t k = 0U; lp2[k] != '\0' && lp + 1U < sizeof(smp_label); k++) smp_label[lp++] = lp2[k];
+            for (size_t k = 0U; t_num[k] != '\0' && lp + 1U < sizeof(smp_label); k++) smp_label[lp++] = t_num[k];
+            smp_label[lp] = '\0';
         } else {
             str_copy(smp_label, "Single Core", sizeof(smp_label));
         }
-        gfx_draw_string(&surf, 320U, 46U, smp_label, GFX_COLOR_EMERALD_ACCENT);
+        gfx_draw_string(&surf, 280U, 46U, smp_label, GFX_COLOR_EMERALD_ACCENT);
 
         /* Graph Box */
         gfx_draw_glass_panel(&surf, 14U, 68U, 490U, 130U, GFX_COLOR_EMERALD_BASE);

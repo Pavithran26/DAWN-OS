@@ -29,6 +29,8 @@ struct interrupt_frame *interrupt_dispatch(struct interrupt_frame *frame);
 /* Installs exception/IRQ gates and remaps/masks the legacy 8259 PIC. IF stays
  * clear. The PIT IRQ is enabled only inside the bounded self-test. */
 bool interrupts_initialize(void);
+/* Loads the BSP-initialized IDT onto an Application Processor. */
+void interrupts_load_ap_idt(void);
 
 #ifdef DAWN_KERNEL_TEST
 bool interrupts_self_test(void);

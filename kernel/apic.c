@@ -17,10 +17,16 @@
 #define LAPIC_TPR 0x080U
 #define LAPIC_EOI 0x0b0U
 #define LAPIC_SVR 0x0f0U
+#define LAPIC_ICR_LOW 0x300U
+#define LAPIC_ICR_HIGH 0x310U
 #define LAPIC_LVT_TIMER 0x320U
 #define LAPIC_TIMER_INITIAL_COUNT 0x380U
 #define LAPIC_TIMER_CURRENT_COUNT 0x390U
 #define LAPIC_TIMER_DIVIDE_CONFIG 0x3e0U
+
+#define LAPIC_ICR_DELIVERY_STATUS (1U << 12)
+#define LAPIC_ICR_ASSERT (1U << 14)
+#define LAPIC_IPI_POLL_LIMIT 100000U
 
 #define LAPIC_SVR_VECTOR_MASK 0xffU
 #define LAPIC_SVR_SOFTWARE_ENABLE (1U << 8)
@@ -278,6 +284,60 @@ void apic_handle_local_timer_interrupt(void) {
     if (!initialized) return;
     ++local_timer_tick_count;
     local_apic_write(LAPIC_EOI,0U);
+}
+
+uint32_t apic_current_lapic_id(void) {
+    if (!initialized || local_apic==NULL) return 0U;
+    return (local_apic_read(LAPIC_ID)>>24)&0xffU;
+}
+
+void apic_ap_enable(void) {
+    uint64_t apic_base_msr=0ULL;
+    if (!initialized || local_apic==NULL) return;
+    apic_base_msr=read_apic_base_msr();
+    if ((apic_base_msr&IA32_APIC_BASE_X2APIC)!=0ULL ||
+        (apic_base_msr&IA32_APIC_BASE_ENABLE)==0ULL) {
+        return;
+    }
+    local_apic_write(LAPIC_TPR,0U);
+    local_apic_write(LAPIC_LVT_TIMER,
+                     APIC_LOCAL_TIMER_VECTOR|LAPIC_LVT_MASK);
+    local_apic_write(LAPIC_TIMER_INITIAL_COUNT,0U);
+    local_apic_write(LAPIC_SVR,
+        (local_apic_read(LAPIC_SVR)&~LAPIC_SVR_VECTOR_MASK) |
+        LAPIC_SVR_SOFTWARE_ENABLE | 0xffU);
+}
+
+void apic_send_eoi(void) {
+    if (!initialized || local_apic==NULL) return;
+    local_apic_write(LAPIC_EOI,0U);
+}
+
+bool apic_send_ipi(uint32_t target_lapic_id,uint32_t vector) {
+    bool ready=false;
+    if (!initialized || local_apic==NULL ||
+        target_lapic_id>0xffU || vector<0x20U || vector>0xfeU) {
+        return false;
+    }
+    for (uint32_t attempt=0U;attempt<LAPIC_IPI_POLL_LIMIT;attempt++) {
+        if ((local_apic_read(LAPIC_ICR_LOW)&LAPIC_ICR_DELIVERY_STATUS)==0U) {
+            ready=true;
+            break;
+        }
+        cpu_pause();
+    }
+    if (!ready) return false;
+
+    local_apic_write(LAPIC_ICR_HIGH,target_lapic_id<<24);
+    local_apic_write(LAPIC_ICR_LOW,(vector&0xffU)|LAPIC_ICR_ASSERT);
+
+    for (uint32_t attempt=0U;attempt<LAPIC_IPI_POLL_LIMIT;attempt++) {
+        if ((local_apic_read(LAPIC_ICR_LOW)&LAPIC_ICR_DELIVERY_STATUS)==0U) {
+            return true;
+        }
+        cpu_pause();
+    }
+    return false;
 }
 
 uint64_t apic_delivered_irq_count(void) {

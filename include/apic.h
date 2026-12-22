@@ -9,8 +9,13 @@
 
 #define APIC_IO_IRQ_VECTOR 0x40U
 #define APIC_LOCAL_TIMER_VECTOR 0x41U
+#define APIC_IPI_WAKE_VECTOR 0x43U
 
 bool apic_initialize(const struct acpi_platform_info *platform);
+void apic_ap_enable(void);
+uint32_t apic_current_lapic_id(void);
+void apic_send_eoi(void);
+bool apic_send_ipi(uint32_t target_lapic_id, uint32_t vector);
 bool apic_route_pit_irq_test(uint32_t global_irq, uint16_t flags);
 void apic_handle_ioapic_interrupt(void);
 void apic_handle_local_timer_interrupt(void);
