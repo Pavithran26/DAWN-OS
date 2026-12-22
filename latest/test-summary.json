@@ -1,7 +1,7 @@
 {
-  "source_commit": "3bd084e75136ac622a9337a9dfb20063a9065057",
-  "timestamp_utc": "2026-12-22T14:32:00Z",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51082970578",
+  "source_commit": "7d38dd0d204af2d847b64852e54e0ed1bf35742d",
+  "timestamp_utc": "2026-12-22T14:36:28Z",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51083928899",
   "bios_self_test": {
     "status": "PASS",
     "exit_code": 33,
@@ -43,7 +43,7 @@
       "block device registration and read/write",
       "PCI bus scan and configuration space access",
       "AHCI SATA IDENTIFY, live DMA read and read-only enforcement",
-      "NVMe controller and namespace queues",
+      "NVMe Admin/I/O queues, IDENTIFY, multi-chunk DMA read and read-only enforcement",
       "MBR/GPT partition management and slice translation",
       "storage manager disk inventory and operations",
       "storage manager read-only inspection, partition tables and safety gates",
@@ -134,7 +134,7 @@
       "block device registration and read/write",
       "PCI bus scan and configuration space access",
       "AHCI SATA IDENTIFY, live DMA read and read-only enforcement",
-      "NVMe controller and namespace queues",
+      "NVMe Admin/I/O queues, IDENTIFY, multi-chunk DMA read and read-only enforcement",
       "MBR/GPT partition management and slice translation",
       "storage manager disk inventory and operations",
       "storage manager read-only inspection, partition tables and safety gates",

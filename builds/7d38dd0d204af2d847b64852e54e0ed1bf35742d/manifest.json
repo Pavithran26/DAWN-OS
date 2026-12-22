@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "os_name": "DAWN-OS",
+  "version": "1.0.0",
+  "channel": "development",
+  "branch": "test-results",
+  "build_type": "test-reports-and-evidence",
+  "target_architecture": "x86_64",
+  "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
+  "bootloader": "Limine v12.10.0",
+  "source_commit": "7d38dd0d204af2d847b64852e54e0ed1bf35742d",
+  "source_commit_short": "7d38dd0",
+  "build_timestamp_utc": "2026-12-22T14:36:28Z",
+  "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51083928899",
+  "validation": {
+    "status": "PASSED",
+    "bios_boot": "PASSED (exit 33, 0 FAIL)",
+    "uefi_boot": "PASSED (exit 33, 0 FAIL)",
+    "production_bios_boot": "PASSED (desktop loop reached)",
+    "production_uefi_boot": "PASSED (desktop loop reached)",
+    "bios_tests_passed_count": 83,
+    "uefi_tests_passed_count": 83
+  },
+  "artifacts": [
+    {
+      "filename": "test-summary.json",
+      "size_bytes": 11820,
+      "sha256": "0ea7bf874f736b4de76229571b9e5b99070c756c328622ae2be641696b3a4206"
+    },
+    {
+      "filename": "test-report.md",
+      "size_bytes": 7625,
+      "sha256": "b553012d025d691895c6ba68f680a1f382cd9c381fc6eb97a4c331cd3b86c6c0"
+    },
+    {
+      "filename": "test-matrix.txt",
+      "size_bytes": 1355,
+      "sha256": "0599a7f09482d678c9318a552ee7f982a3bda42f5216f9b60061b4093ff0b114"
+    },
+    {
+      "filename": "bios-serial.log",
+      "size_bytes": 9446,
+      "sha256": "25e236df133625bbe477eb633a58959acdd6d2a0bfc06462f8b013be4e8cc152"
+    },
+    {
+      "filename": "uefi-serial.log",
+      "size_bytes": 9769,
+      "sha256": "de82d71e21bd9f796e12647cb5951cba5cacd19ebee6245c576d3b459277d41c"
+    },
+    {
+      "filename": "bios-smoke.log",
+      "size_bytes": 3100,
+      "sha256": "f847192b3ddb4796b290822d87cf42f2f6bbd0b943a6ebad74a1b1d57b5d101d"
+    },
+    {
+      "filename": "uefi-smoke.log",
+      "size_bytes": 3423,
+      "sha256": "2f00f121502850d55f8ba196780e2566afa17c3ef3ab6373d684be7b225f46f5"
+    }
+  ]
+}
