@@ -8,9 +8,9 @@ Each binary is a freestanding 64-bit ELF program targeting DAWN Syscall ABI v1.
 
 ## Build Metadata
 
-- **Source Commit:** [`5de3383`](https://github.com/Pavithran26/DAWN-OS/commit/5de33836af5c8c620190ed3338ec60457833ad00)
+- **Source Commit:** [`bb12e1f`](https://github.com/Pavithran26/DAWN-OS/commit/bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc)
 - **Compiler:** `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
-- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/48278470249)
+- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920)
 
 ---
 
