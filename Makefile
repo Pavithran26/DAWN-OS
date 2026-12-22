@@ -536,7 +536,7 @@ build/test-disk.iso: | build
 	$(XORRISO) -as mkisofs -R -r -J -o build/test-disk.iso build/test_disk_root
 
 build/ahci-test.img: | build
-	python3 -c 'data = bytearray(2048 * 512); s0 = b"DAWN-OS AHCI DMA VERIFIED\n"; s1 = b"SECTOR1-PATTERN-0123456789ABCDEF\n"; data[0:len(s0)] = s0; data[512:512+len(s1)] = s1; open("build/ahci-test.img", "wb").write(data)'
+	python3 -c 'data = bytearray(4096 * 512); s0 = b"DAWN-OS AHCI DMA VERIFIED\n"; s1 = b"SECTOR1-PATTERN-0123456789ABCDEF\n"; data[0:len(s0)] = s0; data[512:512+len(s1)] = s1; open("build/ahci-test.img", "wb").write(data)'
 
 iso: $(KERNEL_ELF) user-bins build/test-disk.iso
 	@command -v $(XORRISO) >/dev/null 2>&1 || { echo 'xorriso not found' >&2; exit 1; }

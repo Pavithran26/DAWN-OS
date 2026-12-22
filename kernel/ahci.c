@@ -474,7 +474,7 @@ bool ahci_self_test(void) {
 
     /* 3. Mandatory live QEMU ICH9 AHCI DMA read + IDENTIFY verification */
     struct block_device *sda = block_dev_lookup("sda");
-    if (sda == NULL || !sda->read_only || sda->total_blocks != 2048ULL) {
+    if (sda == NULL || !sda->read_only || sda->total_blocks != 4096ULL) {
         return false;
     }
 
@@ -495,8 +495,8 @@ bool ahci_self_test(void) {
     if (!str_starts_with(ahci_test_buf + 512U, 512U, "SECTOR1-PATTERN-0123456789ABCDEF\n")) return false;
 
     /* Negative tests: bounds, overflow, invalid args, read-only write rejection */
-    if (sda->ops.read_blocks(sda, 2048ULL, 1U, ahci_test_buf) == 0) return false;
-    if (sda->ops.read_blocks(sda, 2047ULL, 2U, ahci_test_buf) == 0) return false;
+    if (sda->ops.read_blocks(sda, 4096ULL, 1U, ahci_test_buf) == 0) return false;
+    if (sda->ops.read_blocks(sda, 4095ULL, 2U, ahci_test_buf) == 0) return false;
     if (sda->ops.read_blocks(sda, UINT64_MAX, 2U, ahci_test_buf) == 0) return false;
     if (sda->ops.read_blocks(sda, 0ULL, 0U, ahci_test_buf) == 0) return false;
     if (sda->ops.read_blocks(sda, 0ULL, 1U, NULL) == 0) return false;
