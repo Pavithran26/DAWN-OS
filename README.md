@@ -8,11 +8,11 @@ The ISO image is dual-bootable under both **legacy BIOS** (SeaBIOS) and **modern
 
 ## Latest Build Information
 
-- **Source Commit:** [`5de3383`](https://github.com/Pavithran26/DAWN-OS/commit/5de33836af5c8c620190ed3338ec60457833ad00)
-- **Full SHA:** `5de33836af5c8c620190ed3338ec60457833ad00`
-- **Build Timestamp:** `2026-12-09T10:12:21Z`
+- **Source Commit:** [`bb12e1f`](https://github.com/Pavithran26/DAWN-OS/commit/bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc)
+- **Full SHA:** `bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc`
+- **Build Timestamp:** `2026-12-22T11:04:32Z`
 - **Compiler:** `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
-- **CI Workflow Run:** [GitHub Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/48278470249)
+- **CI Workflow Run:** [GitHub Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920)
 - **Validation Status:** PASSED (BIOS & UEFI: 0 FAIL, QEMU exit code 33)
 
 ---
