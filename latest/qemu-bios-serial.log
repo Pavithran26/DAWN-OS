@@ -12,8 +12,8 @@ DAWN-OS: bootloader-reclaimable MiB: 1
 DAWN-OS: unknown memory-map types (not allocatable): 0
 DAWN-OS: HHDM response validated; dynamic offset accepted
 DAWN-TEST: PASS: physical page allocator edge cases
-DAWN-OS: physical allocator managed frames: 58801
-DAWN-OS: physical allocator free frames: 58801
+DAWN-OS: physical allocator managed frames: 58798
+DAWN-OS: physical allocator free frames: 58798
 DAWN-OS: physical allocator tracking limit MiB: 4096
 DAWN-OS: x86_64 four-level page-table manager initialized
 DAWN-TEST: PASS: virtual-memory map/translate/unmap tests
@@ -56,11 +56,11 @@ DAWN-OS: ACPI MADT: PIT IRQ0 override GSI 2
 DAWN-OS: xAPIC and IOAPIC initialized; all IOAPIC routes masked
 DAWN-TEST: PASS: real IOAPIC-routed PIT IRQ delivery
 DAWN-TEST: PASS: Local APIC one-shot timer interrupt
-DAWN-OS: Local APIC timer calibrated for 100 Hz; initial count 624569
+DAWN-OS: Local APIC timer calibrated for 100 Hz; initial count 624606
 DAWN-TEST: PASS: Local APIC timer calibration accuracy and repeatability tolerance
 DAWN-TEST: PASS: Local APIC timer calibration
 DAWN-OS: SMP initialized; detected CPU count: 2, online: 2
-DAWN-OS: SMP verified: IPIs received=7, AP tasks executed=10
+DAWN-OS: SMP verified: IPIs received=6, AP tasks executed=10
 DAWN-TEST: PASS: SMP multi-core detection, BSP initialization, AP IPI wake and parallel work queues
 DAWN-OS: single-CPU kernel-thread scheduler initialized
 DAWN-TEST: PASS: kernel thread creation, interrupt-frame switching, round-robin yield, exit and stack guards
@@ -91,7 +91,8 @@ DAWN-TEST: PASS: storage manager disk inventory and operations
 DAWN-TEST: PASS: storage manager read-only inspection, partition tables and safety gates
 DAWN-TEST: PASS: device manager registry and driver binding
 DAWN-TEST: PASS: PS/2 keyboard/mouse scancode decoding
-DAWN-TEST: PASS: USB xHCI controller registers and TRB parsing
+DAWN-OS: xHCI xhci0 verified: ports=8 connected=1 events=2
+DAWN-TEST: PASS: USB xHCI controller reset, rings, port enumeration and Enable/Disable Slot
 DAWN-TEST: PASS: USB HID keyboard/mouse report parsing
 DAWN-TEST: PASS: unified input event queue and dispatch
 DAWN-TEST: PASS: input event queue overflow bounds and keyboard-first delivery
