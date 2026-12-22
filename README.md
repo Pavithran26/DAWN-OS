@@ -6,10 +6,10 @@ This branch (`kernel-test`) hosts self-test 64-bit ELF kernel executables (`dawn
 
 ## Specifications
 
-- **Source Commit:** [`fe2b8c4`](https://github.com/Pavithran26/DAWN-OS/commit/fe2b8c4b17864659d82bbda64f4674a52fbfa016)
+- **Source Commit:** [`d8d6634`](https://github.com/Pavithran26/DAWN-OS/commit/d8d66342bc5d04718140ff2b901d4c13236f7b5c)
 - **Flags:** `-DDAWN_KERNEL_TEST=1`
 - **Tests Embedded:** All 83 hardware and subsystem unit tests
-- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51084700260)
+- **CI Run:** [Actions Run](https://github.com/Pavithran26/DAWN-OS/actions/runs/51085388625)
 
 ---
 
