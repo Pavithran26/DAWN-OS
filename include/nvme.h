@@ -67,23 +67,46 @@ struct nvme_cqe {
 
 _Static_assert(sizeof(struct nvme_cqe) == 16, "NVMe CQE must be exactly 16 bytes");
 
+#define NVME_QUEUE_DEPTH 16U
+
+struct nvme_queue_state {
+    uint64_t sq_phys;
+    uint64_t cq_phys;
+    struct nvme_sqe *sq;
+    struct nvme_cqe *cq;
+    uint16_t sq_tail;
+    uint16_t cq_head;
+    uint8_t  cq_phase;
+    uint16_t next_cid;
+    uint16_t qid;
+};
+
+struct nvme_controller;
+
 struct nvme_namespace {
     uint32_t nsid;
     uint64_t size_blocks;
     uint32_t block_size;
+    struct nvme_controller *ctrl;
     bool active;
     struct block_device block_dev;
 };
 
 struct nvme_controller {
     struct nvme_controller_registers *regs;
+    volatile uint8_t *doorbells;
     uint32_t doorbell_stride;
+    uint64_t dma_phys;
+    uint8_t *dma_virt;
+    struct nvme_queue_state admin_q;
+    struct nvme_queue_state io_q;
     char model[41];
     char serial[21];
     char firmware[9];
     uint32_t max_queue_entries;
     struct nvme_namespace namespaces[NVME_MAX_NAMESPACES];
     size_t namespace_count;
+    bool dma_ready;
     bool active;
 };
 

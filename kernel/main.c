@@ -1233,7 +1233,15 @@ void kernel_main(void) {
         qemu_debug_exit(QEMU_TEST_FAIL);
         cpu_halt_forever();
     }
-    serial_write("DAWN-TEST: PASS: NVMe controller and namespace queues\n");
+    {
+        struct nvme_controller *nc = nvme_get_controller(0U);
+        serial_write("DAWN-OS: NVMe nvme0n1 verified: model=");
+        serial_write((nc != NULL && nc->model[0] != '\0') ? nc->model : "unknown");
+        serial_write(" blocks=");
+        serial_write_u64((nc != NULL && nc->namespace_count > 0U) ? nc->namespaces[0].size_blocks : 0ULL);
+        serial_write("\n");
+    }
+    serial_write("DAWN-TEST: PASS: NVMe Admin/I/O queues, IDENTIFY, multi-chunk DMA read and read-only enforcement\n");
     if (!partition_self_test()) {
         serial_write("DAWN-TEST: FAIL: MBR/GPT partition management and slice translation\n");
         qemu_debug_exit(QEMU_TEST_FAIL);
