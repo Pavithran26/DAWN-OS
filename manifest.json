@@ -8,11 +8,11 @@
   "target_architecture": "x86_64",
   "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
   "bootloader": "Limine v12.10.0",
-  "source_commit": "3bd084e75136ac622a9337a9dfb20063a9065057",
-  "source_commit_short": "3bd084e",
-  "build_timestamp_utc": "2026-12-22T14:32:00Z",
+  "source_commit": "7d38dd0d204af2d847b64852e54e0ed1bf35742d",
+  "source_commit_short": "7d38dd0",
+  "build_timestamp_utc": "2026-12-22T14:36:28Z",
   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51082970578",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51083928899",
   "validation": {
     "status": "PASSED",
     "bios_boot": "PASSED (exit 33, 0 FAIL)",
@@ -25,18 +25,18 @@
   "artifacts": [
     {
       "filename": "qemu-bios-serial.log",
-      "size_bytes": 9337,
-      "sha256": "cd193851072263475d4a197ef883734691ba0f3598e7b3dace848f743ec6a099"
+      "size_bytes": 9446,
+      "sha256": "25e236df133625bbe477eb633a58959acdd6d2a0bfc06462f8b013be4e8cc152"
     },
     {
       "filename": "bios-test-summary.txt",
-      "size_bytes": 5805,
-      "sha256": "f76781805b91fde913f8b24b972a6d7693c45486a3822741b5bd7635c6b4916a"
+      "size_bytes": 5848,
+      "sha256": "35ab988d7a33b303a54e53d87d26532b2dd76b8f73d7c117d864891f895f6f38"
     },
     {
       "filename": "qemu-bios-smoke.log",
       "size_bytes": 3100,
-      "sha256": "ae79b95d435ae781debc38185f3a04ab263efe51d29055ab4f57db5892f1e70b"
+      "sha256": "f847192b3ddb4796b290822d87cf42f2f6bbd0b943a6ebad74a1b1d57b5d101d"
     }
   ]
 }
