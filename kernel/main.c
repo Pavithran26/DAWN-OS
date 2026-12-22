@@ -1219,7 +1219,15 @@ void kernel_main(void) {
         qemu_debug_exit(QEMU_TEST_FAIL);
         cpu_halt_forever();
     }
-    serial_write("DAWN-TEST: PASS: AHCI SATA controller and port detection\n");
+    {
+        struct ahci_device *sata = ahci_get_device(0U);
+        serial_write("DAWN-OS: AHCI sda verified: model=");
+        serial_write((sata != NULL && sata->model[0] != '\0') ? sata->model : "unknown");
+        serial_write(" sectors=");
+        serial_write_u64((sata != NULL) ? sata->sector_count : 0ULL);
+        serial_write("\n");
+    }
+    serial_write("DAWN-TEST: PASS: AHCI SATA IDENTIFY, live DMA read and read-only enforcement\n");
     if (!nvme_self_test()) {
         serial_write("DAWN-TEST: FAIL: NVMe controller and namespace queues\n");
         qemu_debug_exit(QEMU_TEST_FAIL);

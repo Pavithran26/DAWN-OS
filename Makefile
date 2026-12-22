@@ -117,7 +117,7 @@ build/block_dev.o: kernel/block_dev.c include/block_dev.h | build
 build/pci.o: kernel/pci.c include/pci.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/ahci.o: kernel/ahci.c include/ahci.h include/block_dev.h include/pci.h | build
+build/ahci.o: kernel/ahci.c include/ahci.h include/block_dev.h include/pci.h include/page_table.h include/physical_memory.h include/limine_requests.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/nvme.o: kernel/nvme.c include/nvme.h include/block_dev.h include/pci.h | build
@@ -290,7 +290,7 @@ build/block-dev-test.o: kernel/block_dev.c include/block_dev.h | build
 build/pci-test.o: kernel/pci.c include/pci.h | build
 	$(CC) $(CFLAGS) -DDAWN_KERNEL_TEST=1 -c $< -o $@
 
-build/ahci-test.o: kernel/ahci.c include/ahci.h include/block_dev.h include/pci.h | build
+build/ahci-test.o: kernel/ahci.c include/ahci.h include/block_dev.h include/pci.h include/page_table.h include/physical_memory.h include/limine_requests.h | build
 	$(CC) $(CFLAGS) -DDAWN_KERNEL_TEST=1 -c $< -o $@
 
 build/nvme-test.o: kernel/nvme.c include/nvme.h include/block_dev.h include/pci.h | build
@@ -535,6 +535,9 @@ build/test-disk.iso: | build
 	printf "DAWN-OS VIRTIO BLOCK DEVICE ROOT\n" > build/test_disk_root/test.txt
 	$(XORRISO) -as mkisofs -R -r -J -o build/test-disk.iso build/test_disk_root
 
+build/ahci-test.img: | build
+	python3 -c 'data = bytearray(2048 * 512); s0 = b"DAWN-OS AHCI DMA VERIFIED\n"; s1 = b"SECTOR1-PATTERN-0123456789ABCDEF\n"; data[0:len(s0)] = s0; data[512:512+len(s1)] = s1; open("build/ahci-test.img", "wb").write(data)'
+
 iso: $(KERNEL_ELF) user-bins build/test-disk.iso
 	@command -v $(XORRISO) >/dev/null 2>&1 || { echo 'xorriso not found' >&2; exit 1; }
 	@test -x "$(LIMINE)" || { echo 'Limine installer not found/executable: $(LIMINE)' >&2; exit 1; }
@@ -558,16 +561,18 @@ iso: $(KERNEL_ELF) user-bins build/test-disk.iso
 iso-test: kernel-test build/test-disk.iso
 	$(MAKE) iso KERNEL_ELF=build/dawn-kernel-test.elf ISO=build/dawn-os-test.iso
 
-run: iso build/test-disk.iso
+run: iso build/test-disk.iso build/ahci-test.img
 	$(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom "$(ISO)" -serial stdio -no-reboot -no-shutdown
 
-qemu-test: iso-test build/test-disk.iso
+qemu-test: iso-test build/test-disk.iso build/ahci-test.img
 	@command -v $(QEMU) >/dev/null 2>&1 || { echo 'QEMU not found' >&2; exit 1; }
 	@command -v timeout >/dev/null 2>&1 || { echo 'timeout command not found' >&2; exit 1; }
 	@set +e; timeout 20s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-serial.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-debug.log \
@@ -577,7 +582,7 @@ qemu-test: iso-test build/test-disk.iso
 	elif [ $$status -eq 35 ]; then echo 'QEMU BIOS boot test: FAIL (kernel self-test failed)'; exit 1; \
 	else echo "QEMU BIOS boot test: FAIL (exit status $$status)"; exit 1; fi
 
-qemu-uefi-test: iso-test build/test-disk.iso
+qemu-uefi-test: iso-test build/test-disk.iso build/ahci-test.img
 	@command -v $(QEMU) >/dev/null 2>&1 || { echo 'QEMU not found' >&2; exit 1; }
 	@test -f "$(OVMF_CODE)" || { echo 'OVMF UEFI code image not found: $(OVMF_CODE)' >&2; exit 1; }
 	@test -f "$(OVMF_VARS)" || { echo 'OVMF UEFI variables image not found: $(OVMF_VARS)' >&2; exit 1; }
@@ -585,6 +590,7 @@ qemu-uefi-test: iso-test build/test-disk.iso
 	cp "$(OVMF_VARS)" build/OVMF_VARS.fd
 	@set +e; timeout 25s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS.fd \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
@@ -598,11 +604,12 @@ qemu-uefi-test: iso-test build/test-disk.iso
 
 qemu-test-all: qemu-test qemu-uefi-test
 
-qemu-smoke-bios: iso build/test-disk.iso
+qemu-smoke-bios: iso build/test-disk.iso build/ahci-test.img
 	@command -v $(QEMU) >/dev/null 2>&1 || { echo 'QEMU not found' >&2; exit 1; }
 	@command -v timeout >/dev/null 2>&1 || { echo 'timeout command not found' >&2; exit 1; }
 	@set +e; timeout 8s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-smoke.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-smoke-debug.log; \
@@ -616,7 +623,7 @@ qemu-smoke-bios: iso build/test-disk.iso
 		echo 'QEMU BIOS production boot smoke test: FAIL (desktop loop not reached)' >&2; exit 1; \
 	fi
 
-qemu-smoke-uefi: iso build/test-disk.iso
+qemu-smoke-uefi: iso build/test-disk.iso build/ahci-test.img
 	@command -v $(QEMU) >/dev/null 2>&1 || { echo 'QEMU not found' >&2; exit 1; }
 	@test -f "$(OVMF_CODE)" || { echo 'OVMF UEFI code image not found: $(OVMF_CODE)' >&2; exit 1; }
 	@test -f "$(OVMF_VARS)" || { echo 'OVMF UEFI variables image not found: $(OVMF_VARS)' >&2; exit 1; }
@@ -624,6 +631,7 @@ qemu-smoke-uefi: iso build/test-disk.iso
 	cp "$(OVMF_VARS)" build/OVMF_VARS_SMOKE.fd
 	@set +e; timeout 10s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS_SMOKE.fd \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \

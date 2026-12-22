@@ -112,9 +112,14 @@ struct ahci_device {
     uint32_t port_number;
     uint32_t signature;
     uint64_t sector_count;
+    uint64_t meta_phys;
+    uint64_t dma_phys;
+    uint8_t *meta_virt;
+    uint8_t *dma_virt;
     char model[41];
     char serial[21];
     struct block_device block_dev;
+    bool dma_ready;
     bool active;
 };
 
