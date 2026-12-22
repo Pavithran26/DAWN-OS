@@ -1,7 +1,7 @@
 {
-  "source_commit": "7d38dd0d204af2d847b64852e54e0ed1bf35742d",
-  "timestamp_utc": "2026-12-22T14:36:28Z",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51083928899",
+  "source_commit": "fe2b8c4b17864659d82bbda64f4674a52fbfa016",
+  "timestamp_utc": "2026-12-22T14:40:17Z",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51084700260",
   "bios_self_test": {
     "status": "PASS",
     "exit_code": 33,
@@ -49,7 +49,7 @@
       "storage manager read-only inspection, partition tables and safety gates",
       "device manager registry and driver binding",
       "PS/2 keyboard/mouse scancode decoding",
-      "USB xHCI controller registers and TRB parsing",
+      "USB xHCI controller reset, rings, port enumeration and Enable/Disable Slot",
       "USB HID keyboard/mouse report parsing",
       "unified input event queue and dispatch",
       "input event queue overflow bounds and keyboard-first delivery",
@@ -140,7 +140,7 @@
       "storage manager read-only inspection, partition tables and safety gates",
       "device manager registry and driver binding",
       "PS/2 keyboard/mouse scancode decoding",
-      "USB xHCI controller registers and TRB parsing",
+      "USB xHCI controller reset, rings, port enumeration and Enable/Disable Slot",
       "USB HID keyboard/mouse report parsing",
       "unified input event queue and dispatch",
       "input event queue overflow bounds and keyboard-first delivery",
