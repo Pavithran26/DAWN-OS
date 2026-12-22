@@ -9,6 +9,7 @@
 
 #define XHCI_MAX_PORTS 16U
 #define XHCI_MAX_SLOTS 32U
+#define XHCI_RING_TRBS 64U
 
 /* TRB Types */
 #define XHCI_TRB_NORMAL            1U
@@ -74,16 +75,35 @@ struct xhci_port {
 struct xhci_controller {
     struct xhci_cap_regs *cap;
     struct xhci_op_regs  *op;
+    volatile uint8_t     *rt_regs;
+    volatile uint32_t    *doorbells;
+    uint16_t hci_version;
     uint32_t max_slots;
     uint32_t max_ports;
     uint32_t max_intrs;
+    uint32_t connected_port_count;
+    uint64_t dcbaa_phys;
+    uint64_t cmd_ring_phys;
+    uint64_t evt_ring_phys;
+    uint64_t erst_phys;
+    uint64_t *dcbaa;
+    struct xhci_trb *cmd_ring;
+    struct xhci_trb *evt_ring;
+    uint32_t cmd_enqueue;
+    uint32_t cmd_cycle;
+    uint32_t evt_dequeue;
+    uint32_t evt_cycle;
+    uint32_t events_processed;
     struct xhci_port ports[XHCI_MAX_PORTS];
+    bool rings_ready;
     bool active;
 };
 
 bool xhci_initialize(void);
 size_t xhci_get_controller_count(void);
 struct xhci_controller *xhci_get_controller(size_t index);
+uint32_t xhci_enumerate_ports(struct xhci_controller *ctrl);
+bool xhci_send_command(struct xhci_controller *ctrl, const struct xhci_trb *cmd, struct xhci_trb *out_event);
 int xhci_poll_events(void);
 
 bool xhci_self_test(void);

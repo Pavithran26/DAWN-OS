@@ -135,7 +135,7 @@ build/device.o: kernel/device.c include/device.h | build
 build/ps2.o: kernel/ps2.c include/ps2.h include/device.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/xhci.o: kernel/xhci.c include/xhci.h include/device.h include/pci.h | build
+build/xhci.o: kernel/xhci.c include/xhci.h include/device.h include/pci.h include/page_table.h include/physical_memory.h include/limine_requests.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/usb_hid.o: kernel/usb_hid.c include/usb_hid.h include/ps2.h include/device.h | build
@@ -308,7 +308,7 @@ build/device-test.o: kernel/device.c include/device.h | build
 build/ps2-test.o: kernel/ps2.c include/ps2.h include/device.h | build
 	$(CC) $(CFLAGS) -DDAWN_KERNEL_TEST=1 -c $< -o $@
 
-build/xhci-test.o: kernel/xhci.c include/xhci.h include/device.h include/pci.h | build
+build/xhci-test.o: kernel/xhci.c include/xhci.h include/device.h include/pci.h include/page_table.h include/physical_memory.h include/limine_requests.h | build
 	$(CC) $(CFLAGS) -DDAWN_KERNEL_TEST=1 -c $< -o $@
 
 build/usb-hid-test.o: kernel/usb_hid.c include/usb_hid.h include/ps2.h include/device.h | build
@@ -569,6 +569,7 @@ run: iso build/test-disk.iso build/ahci-test.img build/nvme-test.img
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
 		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive file=build/nvme-test.img,if=none,id=nvme0,format=raw,snapshot=on -device nvme,drive=nvme0,serial=DAWNNVME1 \
+		-device qemu-xhci,id=xhci0 -device usb-kbd,bus=xhci0.0 \
 		-cdrom "$(ISO)" -serial stdio -no-reboot -no-shutdown
 
 qemu-test: iso-test build/test-disk.iso build/ahci-test.img build/nvme-test.img
@@ -578,6 +579,7 @@ qemu-test: iso-test build/test-disk.iso build/ahci-test.img build/nvme-test.img
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
 		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive file=build/nvme-test.img,if=none,id=nvme0,format=raw,snapshot=on -device nvme,drive=nvme0,serial=DAWNNVME1 \
+		-device qemu-xhci,id=xhci0 -device usb-kbd,bus=xhci0.0 \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-serial.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-debug.log \
@@ -597,6 +599,7 @@ qemu-uefi-test: iso-test build/test-disk.iso build/ahci-test.img build/nvme-test
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
 		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive file=build/nvme-test.img,if=none,id=nvme0,format=raw,snapshot=on -device nvme,drive=nvme0,serial=DAWNNVME1 \
+		-device qemu-xhci,id=xhci0 -device usb-kbd,bus=xhci0.0 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS.fd \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
@@ -617,6 +620,7 @@ qemu-smoke-bios: iso build/test-disk.iso build/ahci-test.img build/nvme-test.img
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
 		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive file=build/nvme-test.img,if=none,id=nvme0,format=raw,snapshot=on -device nvme,drive=nvme0,serial=DAWNNVME1 \
+		-device qemu-xhci,id=xhci0 -device usb-kbd,bus=xhci0.0 \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-smoke.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-smoke-debug.log; \
@@ -640,6 +644,7 @@ qemu-smoke-uefi: iso build/test-disk.iso build/ahci-test.img build/nvme-test.img
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
 		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive file=build/nvme-test.img,if=none,id=nvme0,format=raw,snapshot=on -device nvme,drive=nvme0,serial=DAWNNVME1 \
+		-device qemu-xhci,id=xhci0 -device usb-kbd,bus=xhci0.0 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS_SMOKE.fd \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \
