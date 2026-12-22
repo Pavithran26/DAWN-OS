@@ -1,6 +1,6 @@
 DAWN-OS OVMF UEFI Boot Execution Summary
-Source Commit: 3bd084e75136ac622a9337a9dfb20063a9065057
-Timestamp: 2026-12-22T14:32:00Z
+Source Commit: 7d38dd0d204af2d847b64852e54e0ed1bf35742d
+Timestamp: 2026-12-22T14:36:28Z
 Status: PASS (QEMU exit code 33)
 
 Executed Tests (83):
@@ -39,7 +39,7 @@ Executed Tests (83):
   - PASS: block device registration and read/write
   - PASS: PCI bus scan and configuration space access
   - PASS: AHCI SATA IDENTIFY, live DMA read and read-only enforcement
-  - PASS: NVMe controller and namespace queues
+  - PASS: NVMe Admin/I/O queues, IDENTIFY, multi-chunk DMA read and read-only enforcement
   - PASS: MBR/GPT partition management and slice translation
   - PASS: storage manager disk inventory and operations
   - PASS: storage manager read-only inspection, partition tables and safety gates
