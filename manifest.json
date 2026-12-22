@@ -8,11 +8,11 @@
   "target_architecture": "x86_64",
   "boot_mode_compatibility": "BIOS (SeaBIOS) + UEFI (OVMF x86_64)",
   "bootloader": "Limine v12.10.0",
-  "source_commit": "bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc",
-  "source_commit_short": "bb12e1f",
-  "build_timestamp_utc": "2026-12-22T11:04:32Z",
+  "source_commit": "3bd084e75136ac622a9337a9dfb20063a9065057",
+  "source_commit_short": "3bd084e",
+  "build_timestamp_utc": "2026-12-22T14:32:00Z",
   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920",
+  "ci_workflow_run_url": "https://github.com/Pavithran26/DAWN-OS/actions/runs/51082970578",
   "validation": {
     "status": "PASSED",
     "bios_boot": "PASSED (exit 33, 0 FAIL)",
@@ -25,13 +25,13 @@
   "artifacts": [
     {
       "filename": "test-summary.json",
-      "size_bytes": 11694,
-      "sha256": "8752d64ca8c03507fc5b0d57905d317d373bc7b5d611f61050225c51048954a0"
+      "size_bytes": 11734,
+      "sha256": "3b21e3e25abe11426b7af8d622cc861e467c511fe936aa751bef4d231ea3016a"
     },
     {
       "filename": "test-report.md",
-      "size_bytes": 7562,
-      "sha256": "129934c95937ef9759ddd939503013f4ac93cc6a6acd2917d4ec5f13856f53e4"
+      "size_bytes": 7582,
+      "sha256": "5a0d6946d1c8ffef10ea403d308883deb39afd1596ef86c6ae2a8cf05a0720e4"
     },
     {
       "filename": "test-matrix.txt",
@@ -40,23 +40,23 @@
     },
     {
       "filename": "bios-serial.log",
-      "size_bytes": 9255,
-      "sha256": "c2e3e7e4c96a6733d14d6a8d81471e731b9bc66df5aab66524a3999facea1664"
+      "size_bytes": 9337,
+      "sha256": "cd193851072263475d4a197ef883734691ba0f3598e7b3dace848f743ec6a099"
     },
     {
       "filename": "uefi-serial.log",
-      "size_bytes": 9578,
-      "sha256": "8247adf33cc7d0a2007951e72f706fcd9c3bf82ed4e2fd55d2b94ac71cb80c2b"
+      "size_bytes": 9660,
+      "sha256": "27455eb6068443156474dbc8e96606e4328ebb9cc7457f877017482b37f14e5f"
     },
     {
       "filename": "bios-smoke.log",
       "size_bytes": 3100,
-      "sha256": "187f5a74e6b2a46d1bde683e7b11910269e569a489739c36dec6f29c583059eb"
+      "sha256": "ae79b95d435ae781debc38185f3a04ab263efe51d29055ab4f57db5892f1e70b"
     },
     {
       "filename": "uefi-smoke.log",
       "size_bytes": 3423,
-      "sha256": "2050a07af6da66b67caa4271c1a3e9241bc6bdf39747bc815db381de89918595"
+      "sha256": "d30cfadc42f2e475571d2d510f2b134ff764a70174699a7255d14b63457ca3d5"
     }
   ]
 }

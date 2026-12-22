@@ -1,8 +1,8 @@
 # DAWN-OS Automated Test Suite Report
 
-- **Source Commit:** `bb12e1ffe23295d0f10b8105e0a94d7bb2896fbc`
-- **Timestamp (UTC):** `2026-12-22T11:04:32Z`
-- **CI Run:** [GitHub Actions Run #51041026920](https://github.com/Pavithran26/DAWN-OS/actions/runs/51041026920)
+- **Source Commit:** `3bd084e75136ac622a9337a9dfb20063a9065057`
+- **Timestamp (UTC):** `2026-12-22T14:32:00Z`
+- **CI Run:** [GitHub Actions Run #51082970578](https://github.com/Pavithran26/DAWN-OS/actions/runs/51082970578)
 - **Status:** **ALL PASSED**
 
 ---
@@ -71,7 +71,7 @@
 | Storage & Filesystem | ISO9660 primary volume descriptor and read | PASS |
 | Storage & Filesystem | VFS dentry cache | PASS |
 | Storage & Filesystem | block device registration and read/write | PASS |
-| Storage & Filesystem | AHCI SATA controller and port detection | PASS |
+| Storage & Filesystem | AHCI SATA IDENTIFY, live DMA read and read-only enforcement | PASS |
 | Storage & Filesystem | NVMe controller and namespace queues | PASS |
 | Storage & Filesystem | MBR/GPT partition management and slice translation | PASS |
 | Storage & Filesystem | storage manager read-only inspection, partition tables and safety gates | PASS |
