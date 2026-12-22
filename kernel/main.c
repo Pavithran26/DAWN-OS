@@ -1280,11 +1280,13 @@ void kernel_main(void) {
         serial_write_u64((xc != NULL) ? (uint64_t)xc->max_ports : 0ULL);
         serial_write(" connected=");
         serial_write_u64((xc != NULL) ? (uint64_t)xc->connected_port_count : 0ULL);
-        serial_write(" events=");
-        serial_write_u64((xc != NULL) ? (uint64_t)xc->events_processed : 0ULL);
+        serial_write(" vid=");
+        serial_write_hex((xc != NULL) ? (uint64_t)xc->first_device.vendor_id : 0ULL);
+        serial_write(" pid=");
+        serial_write_hex((xc != NULL) ? (uint64_t)xc->first_device.product_id : 0ULL);
         serial_write("\n");
     }
-    serial_write("DAWN-TEST: PASS: USB xHCI controller reset, rings, port enumeration and Enable/Disable Slot\n");
+    serial_write("DAWN-TEST: PASS: USB xHCI reset, port reset, ADDRESS_DEVICE and GET_DESCRIPTOR\n");
     if (!usb_hid_self_test()) {
         serial_write("DAWN-TEST: FAIL: USB HID keyboard/mouse report parsing\n");
         qemu_debug_exit(QEMU_TEST_FAIL);

@@ -12,9 +12,14 @@
 #define XHCI_USBSTS_CNR      (1U << 11)
 #define XHCI_PORTSC_CCS      (1U << 0)
 #define XHCI_PORTSC_PED      (1U << 1)
+#define XHCI_PORTSC_PR       (1U << 4)
 #define XHCI_PORTSC_PP       (1U << 9)
+#define XHCI_PORTSC_W1C_MASK 0x00FE0000U
 #define XHCI_TRB_TC          (1U << 1)
+#define XHCI_TRB_IOC         (1U << 5)
+#define XHCI_TRB_IDT         (1U << 6)
 #define XHCI_CC_SUCCESS      1U
+#define XHCI_CC_SHORT_PACKET 13U
 #define XHCI_POLL_LIMIT      2000000U
 
 struct xhci_erst_entry {
@@ -217,6 +222,7 @@ bool xhci_initialize(void) {
         if (caplen == 0U || caplen >= 0x200U) continue;
         ctrl->op = (struct xhci_op_regs *)(uintptr_t)(cap_virt + caplen);
         ctrl->hci_version = ctrl->cap->hciversion;
+        ctrl->ctx_size = ((ctrl->cap->hccparams1 & (1U << 2)) != 0U) ? 64U : 32U;
 
         const uint32_t p1 = ctrl->cap->hcsparams1;
         ctrl->max_slots = p1 & 0xFFU;
@@ -341,6 +347,188 @@ struct xhci_controller *xhci_get_controller(size_t index) {
     return &controllers[index];
 }
 
+static uint32_t xhci_default_ep0_mps(uint8_t speed) {
+    switch (speed) {
+        case XHCI_SPEED_LOW_SPEED:   return 8U;
+        case XHCI_SPEED_SUPER_SPEED: return 512U;
+        case XHCI_SPEED_FULL_SPEED:
+        case XHCI_SPEED_HIGH_SPEED:
+        default:                     return 64U;
+    }
+}
+
+static bool xhci_reset_port(struct xhci_controller *ctrl, uint32_t port_index, uint8_t *out_speed) {
+    if (ctrl == NULL || port_index >= ctrl->max_ports || out_speed == NULL) return false;
+    const uint32_t reg_offset = (uint32_t)ctrl->cap->caplength + 0x400U + (port_index * 0x10U);
+    if (reg_offset + 4U > 4096U) return false;
+
+    volatile uint32_t *portsc_ptr = (volatile uint32_t *)(uintptr_t)(((uint8_t *)ctrl->cap) + reg_offset);
+    uint32_t portsc = *portsc_ptr;
+    if ((portsc & XHCI_PORTSC_CCS) == 0U) return false;
+
+    /* Issue Port Reset (PR=1) while preserving Port Power (PP) and keeping PED=0 */
+    *portsc_ptr = (portsc & XHCI_PORTSC_PP) | XHCI_PORTSC_PR;
+    __asm__ volatile ("mfence" : : : "memory");
+
+    bool reset_done = false;
+    for (uint32_t i = 0; i < XHCI_POLL_LIMIT; i++) {
+        portsc = *portsc_ptr;
+        if ((portsc & XHCI_PORTSC_PR) == 0U && (portsc & XHCI_PORTSC_PED) != 0U) {
+            reset_done = true;
+            break;
+        }
+        __asm__ volatile ("pause");
+    }
+    if (!reset_done) return false;
+
+    /* Clear latched change bits without disabling the port */
+    *portsc_ptr = (portsc & XHCI_PORTSC_PP) | XHCI_PORTSC_W1C_MASK;
+    __asm__ volatile ("mfence" : : : "memory");
+
+    portsc = *portsc_ptr;
+    *out_speed = (uint8_t)((portsc >> 10) & 0x0FU);
+    ctrl->ports[port_index].connected = (portsc & XHCI_PORTSC_CCS) != 0U;
+    ctrl->ports[port_index].enabled = (portsc & XHCI_PORTSC_PED) != 0U;
+    ctrl->ports[port_index].speed = *out_speed;
+    return ctrl->ports[port_index].connected && ctrl->ports[port_index].enabled;
+}
+
+bool xhci_probe_device_descriptor(struct xhci_controller *ctrl, uint32_t port_index,
+                                  struct xhci_enumerated_device *out_dev) {
+    if (ctrl == NULL || !ctrl->active || !ctrl->rings_ready || out_dev == NULL) return false;
+    if (port_index >= ctrl->max_ports || limine_hhdm_request.response == NULL) return false;
+
+    *out_dev = (struct xhci_enumerated_device){0};
+    const uint64_t hhdm = limine_hhdm_request.response->offset;
+
+    uint8_t speed = 0U;
+    if (!xhci_reset_port(ctrl, port_index, &speed)) return false;
+
+    struct xhci_trb enable_cmd = {0};
+    struct xhci_trb completion = {0};
+    enable_cmd.control = (XHCI_TRB_ENABLE_SLOT << 10);
+    if (!xhci_send_command(ctrl, &enable_cmd, &completion)) return false;
+
+    const uint32_t slot_id = (completion.control >> 24) & 0xFFU;
+    if (slot_id == 0U || slot_id > ctrl->max_slots) return false;
+
+    uint64_t dev_ctx_phys = 0ULL;
+    uint64_t in_ctx_phys = 0ULL;
+    uint64_t ep0_ring_phys = 0ULL;
+    uint64_t data_phys = 0ULL;
+    bool ok = false;
+
+    if (!physical_allocator_allocate(&dev_ctx_phys) ||
+        !physical_allocator_allocate(&in_ctx_phys) ||
+        !physical_allocator_allocate(&ep0_ring_phys) ||
+        !physical_allocator_allocate(&data_phys)) {
+        goto cleanup_slot;
+    }
+
+    uint8_t *dev_ctx = (uint8_t *)(uintptr_t)(hhdm + dev_ctx_phys);
+    uint8_t *in_ctx = (uint8_t *)(uintptr_t)(hhdm + in_ctx_phys);
+    struct xhci_trb *ep0_ring = (struct xhci_trb *)(uintptr_t)(hhdm + ep0_ring_phys);
+    uint8_t *data_buf = (uint8_t *)(uintptr_t)(hhdm + data_phys);
+
+    mem_zero(dev_ctx, 4096U);
+    mem_zero(in_ctx, 4096U);
+    mem_zero(ep0_ring, 4096U);
+    mem_zero(data_buf, 4096U);
+
+    ctrl->dcbaa[slot_id] = dev_ctx_phys;
+
+    /* Populate Input Control Context, Slot Context, and EP0 Context */
+    const uint32_t cs = (ctrl->ctx_size == 64U) ? 64U : 32U;
+    uint32_t *in_ctrl = (uint32_t *)(uintptr_t)in_ctx;
+    uint32_t *slot_ctx = (uint32_t *)(uintptr_t)(in_ctx + cs);
+    uint32_t *ep0_ctx = (uint32_t *)(uintptr_t)(in_ctx + (2U * cs));
+
+    in_ctrl[1] = (1U << 0) | (1U << 1); /* Add Slot + EP0 */
+    slot_ctx[0] = (1U << 27) | ((uint32_t)speed << 20); /* Context Entries=1, Speed */
+    slot_ctx[1] = ((port_index + 1U) << 16);            /* Root Hub Port Number (1-based) */
+
+    const uint32_t mps = xhci_default_ep0_mps(speed);
+    ep0_ctx[1] = (mps << 16) | (4U << 3) | (3U << 1);   /* Control Bidirectional, CErr=3 */
+    ep0_ctx[2] = (uint32_t)(ep0_ring_phys & 0xFFFFFFFFULL) | 1U; /* DCS=1 */
+    ep0_ctx[3] = (uint32_t)(ep0_ring_phys >> 32);
+    ep0_ctx[4] = 8U; /* Average TRB Length */
+
+    __asm__ volatile ("mfence" : : : "memory");
+
+    /* Issue ADDRESS_DEVICE (BSR=0: sends real USB SET_ADDRESS) */
+    struct xhci_trb addr_cmd = {0};
+    addr_cmd.parameter = in_ctx_phys;
+    addr_cmd.control = (slot_id << 24) | (XHCI_TRB_ADDRESS_DEVICE << 10);
+    if (!xhci_send_command(ctrl, &addr_cmd, &completion)) {
+        goto cleanup_slot;
+    }
+
+    /* Queue EP0 Control Transfer: GET_DESCRIPTOR (Device, 18 bytes) */
+    /* Setup packet: bmReqType=0x80, bReq=0x06, wValue=0x0100, wIndex=0, wLength=18 */
+    ep0_ring[0].parameter = 0x0012000001000680ULL;
+    ep0_ring[0].status = 8U;
+    ep0_ring[0].control = (3U << 16) | (XHCI_TRB_SETUP_STAGE << 10) | XHCI_TRB_IDT | 1U;
+
+    /* Data stage (IN, 18 bytes) */
+    ep0_ring[1].parameter = data_phys;
+    ep0_ring[1].status = 18U;
+    ep0_ring[1].control = (1U << 16) | (XHCI_TRB_DATA_STAGE << 10) | 1U;
+
+    /* Status stage (OUT, IOC=1) */
+    ep0_ring[2].parameter = 0ULL;
+    ep0_ring[2].status = 0U;
+    ep0_ring[2].control = (XHCI_TRB_STATUS_STAGE << 10) | XHCI_TRB_IOC | 1U;
+
+    __asm__ volatile ("mfence" : : : "memory");
+    ctrl->doorbells[slot_id] = 1U; /* Ring EP0 doorbell (target=1) */
+    __asm__ volatile ("mfence" : : : "memory");
+
+    bool transfer_ok = false;
+    for (uint32_t poll = 0; poll < XHCI_POLL_LIMIT; poll++) {
+        struct xhci_trb ev = {0};
+        if (xhci_pop_event(ctrl, &ev)) {
+            const uint32_t ev_type = (ev.control >> 10) & 0x3FU;
+            if (ev_type == XHCI_TRB_TRANSFER_EVENT) {
+                const uint32_t cc = (ev.status >> 24) & 0xFFU;
+                if (cc == XHCI_CC_SUCCESS || cc == XHCI_CC_SHORT_PACKET) {
+                    transfer_ok = true;
+                }
+                break;
+            }
+        }
+        __asm__ volatile ("pause");
+    }
+
+    if (transfer_ok) {
+        const struct usb_device_descriptor *desc = (const struct usb_device_descriptor *)(uintptr_t)data_buf;
+        if (desc->bLength == 18U && desc->bDescriptorType == 1U) {
+            out_dev->port_number = port_index + 1U;
+            out_dev->slot_id = slot_id;
+            out_dev->speed = speed;
+            out_dev->vendor_id = desc->idVendor;
+            out_dev->product_id = desc->idProduct;
+            out_dev->device_class = desc->bDeviceClass;
+            out_dev->device_subclass = desc->bDeviceSubClass;
+            out_dev->device_protocol = desc->bDeviceProtocol;
+            out_dev->valid = true;
+            ok = true;
+        }
+    }
+
+cleanup_slot:
+    {
+        struct xhci_trb disable_cmd = {0};
+        disable_cmd.control = (slot_id << 24) | (XHCI_TRB_DISABLE_SLOT << 10);
+        (void)xhci_send_command(ctrl, &disable_cmd, &completion);
+        ctrl->dcbaa[slot_id] = 0ULL;
+    }
+    if (data_phys != 0ULL) (void)physical_allocator_free(data_phys);
+    if (ep0_ring_phys != 0ULL) (void)physical_allocator_free(ep0_ring_phys);
+    if (in_ctx_phys != 0ULL) (void)physical_allocator_free(in_ctx_phys);
+    if (dev_ctx_phys != 0ULL) (void)physical_allocator_free(dev_ctx_phys);
+    return ok;
+}
+
 int xhci_poll_events(void) {
     int total = 0;
     for (size_t i = 0; i < controller_count; i++) {
@@ -381,19 +569,24 @@ bool xhci_self_test(void) {
     const uint32_t connected = xhci_enumerate_ports(ctrl);
     if (connected < 1U) return false;
 
-    /* Issue real ENABLE_SLOT command through Command Ring -> Event Ring */
-    struct xhci_trb enable_cmd = {0};
-    struct xhci_trb completion = {0};
-    enable_cmd.control = (XHCI_TRB_ENABLE_SLOT << 10);
-    if (!xhci_send_command(ctrl, &enable_cmd, &completion)) return false;
+    /* Find first connected port and perform real port reset + ADDRESS_DEVICE + GET_DESCRIPTOR */
+    uint32_t target_port = XHCI_MAX_PORTS;
+    for (uint32_t p = 0; p < ctrl->max_ports && p < XHCI_MAX_PORTS; p++) {
+        if (ctrl->ports[p].connected) {
+            target_port = p;
+            break;
+        }
+    }
+    if (target_port >= XHCI_MAX_PORTS) return false;
 
-    const uint32_t slot_id = (completion.control >> 24) & 0xFFU;
-    if (slot_id == 0U || slot_id > ctrl->max_slots) return false;
-
-    /* Cleanly release the slot via real DISABLE_SLOT command */
-    struct xhci_trb disable_cmd = {0};
-    disable_cmd.control = (slot_id << 24) | (XHCI_TRB_DISABLE_SLOT << 10);
-    if (!xhci_send_command(ctrl, &disable_cmd, &completion)) return false;
+    struct xhci_enumerated_device enum_dev = {0};
+    if (!xhci_probe_device_descriptor(ctrl, target_port, &enum_dev) || !enum_dev.valid) {
+        return false;
+    }
+    if (enum_dev.vendor_id == 0U || enum_dev.vendor_id == 0xFFFFU) {
+        return false;
+    }
+    ctrl->first_device = enum_dev;
 
     /* Drain any remaining port status events safely */
     (void)xhci_poll_events();

@@ -72,12 +72,44 @@ struct xhci_port {
     bool     power;
 };
 
+struct usb_device_descriptor {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint16_t bcdUSB;
+    uint8_t  bDeviceClass;
+    uint8_t  bDeviceSubClass;
+    uint8_t  bDeviceProtocol;
+    uint8_t  bMaxPacketSize0;
+    uint16_t idVendor;
+    uint16_t idProduct;
+    uint16_t bcdDevice;
+    uint8_t  iManufacturer;
+    uint8_t  iProduct;
+    uint8_t  iSerialNumber;
+    uint8_t  bNumConfigurations;
+} __attribute__((packed));
+
+_Static_assert(sizeof(struct usb_device_descriptor) == 18, "USB device descriptor must be 18 bytes");
+
+struct xhci_enumerated_device {
+    uint32_t port_number;
+    uint32_t slot_id;
+    uint8_t  speed;
+    uint16_t vendor_id;
+    uint16_t product_id;
+    uint8_t  device_class;
+    uint8_t  device_subclass;
+    uint8_t  device_protocol;
+    bool     valid;
+};
+
 struct xhci_controller {
     struct xhci_cap_regs *cap;
     struct xhci_op_regs  *op;
     volatile uint8_t     *rt_regs;
     volatile uint32_t    *doorbells;
     uint16_t hci_version;
+    uint32_t ctx_size;
     uint32_t max_slots;
     uint32_t max_ports;
     uint32_t max_intrs;
@@ -95,6 +127,7 @@ struct xhci_controller {
     uint32_t evt_cycle;
     uint32_t events_processed;
     struct xhci_port ports[XHCI_MAX_PORTS];
+    struct xhci_enumerated_device first_device;
     bool rings_ready;
     bool active;
 };
@@ -104,6 +137,7 @@ size_t xhci_get_controller_count(void);
 struct xhci_controller *xhci_get_controller(size_t index);
 uint32_t xhci_enumerate_ports(struct xhci_controller *ctrl);
 bool xhci_send_command(struct xhci_controller *ctrl, const struct xhci_trb *cmd, struct xhci_trb *out_event);
+bool xhci_probe_device_descriptor(struct xhci_controller *ctrl, uint32_t port_index, struct xhci_enumerated_device *out_dev);
 int xhci_poll_events(void);
 
 bool xhci_self_test(void);
