@@ -564,7 +564,7 @@ iso-test: kernel-test build/test-disk.iso
 run: iso build/test-disk.iso build/ahci-test.img
 	$(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
-		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom "$(ISO)" -serial stdio -no-reboot -no-shutdown
 
 qemu-test: iso-test build/test-disk.iso build/ahci-test.img
@@ -572,7 +572,7 @@ qemu-test: iso-test build/test-disk.iso build/ahci-test.img
 	@command -v timeout >/dev/null 2>&1 || { echo 'timeout command not found' >&2; exit 1; }
 	@set +e; timeout 20s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
-		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-serial.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-debug.log \
@@ -590,7 +590,7 @@ qemu-uefi-test: iso-test build/test-disk.iso build/ahci-test.img
 	cp "$(OVMF_VARS)" build/OVMF_VARS.fd
 	@set +e; timeout 25s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
-		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS.fd \
 		-cdrom build/dawn-os-test.iso -boot order=d,menu=off -vga std \
@@ -609,7 +609,7 @@ qemu-smoke-bios: iso build/test-disk.iso build/ahci-test.img
 	@command -v timeout >/dev/null 2>&1 || { echo 'timeout command not found' >&2; exit 1; }
 	@set +e; timeout 8s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
-		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \
 		-serial file:build/qemu-bios-smoke.log -display none -no-reboot -no-shutdown \
 		-d guest_errors,cpu_reset -D build/qemu-bios-smoke-debug.log; \
@@ -631,7 +631,7 @@ qemu-smoke-uefi: iso build/test-disk.iso build/ahci-test.img
 	cp "$(OVMF_VARS)" build/OVMF_VARS_SMOKE.fd
 	@set +e; timeout 10s $(QEMU) -M q35 -m 256M -smp 2 -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
 		-drive file=build/test-disk.iso,if=none,id=d0,format=raw,readonly=on -device virtio-blk-pci,drive=d0 \
-		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,readonly=on -device ide-hd,drive=ahci0,bus=ide.1 \
+		-drive file=build/ahci-test.img,if=none,id=ahci0,format=raw,snapshot=on -device ide-hd,drive=ahci0,bus=ide.1 \
 		-drive if=pflash,format=raw,unit=0,file="$(OVMF_CODE)",readonly=on \
 		-drive if=pflash,format=raw,unit=1,file=build/OVMF_VARS_SMOKE.fd \
 		-cdrom build/dawn-os.iso -boot order=d,menu=off -vga std \
