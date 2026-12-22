@@ -69,11 +69,23 @@ static inline void str_format_port_name(char *dest, uint32_t port_idx) {
 }
 
 static bool ahci_stop_cmd(struct ahci_port_registers *port) {
+    /* AHCI 1.3.1 Section 10.1.2: clear ST and wait for CR=0 before clearing FRE. */
     port->cmd &= ~AHCI_PXCMD_ST;
-    port->cmd &= ~AHCI_PXCMD_FRE;
-
+    __asm__ volatile ("mfence" : : : "memory");
+    bool cr_cleared = false;
     for (uint32_t i = 0; i < AHCI_PORT_POLL_LIMIT; i++) {
-        if ((port->cmd & (AHCI_PXCMD_FR | AHCI_PXCMD_CR)) == 0U) {
+        if ((port->cmd & AHCI_PXCMD_CR) == 0U) {
+            cr_cleared = true;
+            break;
+        }
+        __asm__ volatile ("pause");
+    }
+    if (!cr_cleared) return false;
+
+    port->cmd &= ~AHCI_PXCMD_FRE;
+    __asm__ volatile ("mfence" : : : "memory");
+    for (uint32_t i = 0; i < AHCI_PORT_POLL_LIMIT; i++) {
+        if ((port->cmd & AHCI_PXCMD_FR) == 0U) {
             return true;
         }
         __asm__ volatile ("pause");
@@ -85,7 +97,9 @@ static bool ahci_start_cmd(struct ahci_port_registers *port) {
     for (uint32_t i = 0; i < AHCI_PORT_POLL_LIMIT; i++) {
         if ((port->cmd & AHCI_PXCMD_CR) == 0U) {
             port->cmd |= AHCI_PXCMD_FRE;
+            __asm__ volatile ("mfence" : : : "memory");
             port->cmd |= AHCI_PXCMD_ST;
+            __asm__ volatile ("mfence" : : : "memory");
             return true;
         }
         __asm__ volatile ("pause");
@@ -143,12 +157,19 @@ static bool ahci_issue_cmd0(struct ahci_port_registers *port,
     fis->lba3 = (uint8_t)((lba >> 24) & 0xFFULL);
     fis->lba4 = (uint8_t)((lba >> 32) & 0xFFULL);
     fis->lba5 = (uint8_t)((lba >> 40) & 0xFFULL);
-    fis->count_low = (uint8_t)(sector_count & 0xFFU);
-    fis->count_high = (uint8_t)((sector_count >> 8) & 0xFFU);
+    if (use_lba) {
+        fis->count_low = (uint8_t)(sector_count & 0xFFU);
+        fis->count_high = (uint8_t)((sector_count >> 8) & 0xFFU);
+    } else {
+        fis->count_low = 0U;
+        fis->count_high = 0U;
+    }
 
+    port->serr = 0xFFFFFFFFU;
     port->is = 0xFFFFFFFFU;
     __asm__ volatile ("mfence" : : : "memory");
     port->ci = 1U;
+    __asm__ volatile ("mfence" : : : "memory");
 
     for (uint32_t poll = 0; poll < AHCI_CMD_POLL_LIMIT; poll++) {
         if ((port->ci & 1U) == 0U) {
@@ -293,6 +314,7 @@ static void probe_port(uint32_t port_no) {
         return;
     }
 
+    /* Make sure AHCI port DMA buffers are coherent before IDENTIFY */
     const uint64_t clb_phys = dev->meta_phys + AHCI_CMD_LIST_OFFSET;
     const uint64_t fb_phys = dev->meta_phys + AHCI_FIS_OFFSET;
     port->clb = (uint32_t)(clb_phys & 0xFFFFFFFFULL);
@@ -301,6 +323,8 @@ static void probe_port(uint32_t port_no) {
     port->fbu = (uint32_t)(fb_phys >> 32);
     port->serr = 0xFFFFFFFFU;
     port->is = 0xFFFFFFFFU;
+    port->ie = 0U; /* Polling mode: disable port IRQ generation */
+    __asm__ volatile ("mfence" : : : "memory");
 
     if (!ahci_start_cmd(port)) {
         ahci_free_device_dma(dev);
@@ -360,6 +384,7 @@ bool ahci_initialize(void) {
             if (vm_map_mmio_page(phys_addr, &virt_addr)) {
                 hba_mem = (struct ahci_hba_memory *)(uintptr_t)virt_addr;
                 hba_mem->ghc |= (1U << 31); /* Enable AHCI mode */
+                __asm__ volatile ("mfence" : : : "memory");
 
                 const uint32_t pi = hba_mem->pi;
                 for (uint32_t p = 0; p < AHCI_MAX_MAPPED_PORTS; p++) {
